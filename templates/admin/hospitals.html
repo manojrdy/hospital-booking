@@ -1,0 +1,34 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Manage Hospitals{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Hospitals</h2>
+  <a class="btn btn-primary" href="{{ url_for('admin.hospital_new') }}">+ Add Hospital</a>
+</div>
+
+{% if not hospitals %}
+  <div class="alert alert-info">No hospitals yet.</div>
+{% else %}
+  <table class="table table-bordered align-middle">
+    <thead class="table-light"><tr><th>Name</th><th>Address</th><th>Phone</th><th>Doctors</th><th></th></tr></thead>
+    <tbody>
+      {% for h in hospitals %}
+        <tr>
+          <td>{{ h.name }}</td>
+          <td class="small text-muted">{{ h.address or '' }}</td>
+          <td class="small text-muted">{{ h.phone or '' }}</td>
+          <td>{{ h.doctors|length }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.hospital_edit', id=h.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('admin.hospital_delete', id=h.id) }}"
+                  class="d-inline" onsubmit="return confirm('Delete this hospital?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

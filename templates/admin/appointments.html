@@ -1,0 +1,64 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Appointments — {{ selected.isoformat() }}{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Appointments</h2>
+  <form method="get" class="d-flex gap-2 align-items-end">
+    <div>
+      <label class="form-label small mb-0">Date</label>
+      <input type="date" name="date" value="{{ selected.isoformat() }}" class="form-control form-control-sm">
+    </div>
+    <button class="btn btn-sm btn-primary">View</button>
+  </form>
+</div>
+
+<p class="text-muted">Showing {{ appointments|length }} appointment(s) on
+  <strong>{{ selected.strftime('%A, %d %b %Y') }}</strong>.</p>
+
+{% if not appointments %}
+  <div class="alert alert-info">No appointments on this date.</div>
+{% else %}
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Time</th><th>Reference</th><th>Patient</th>
+          <th>Doctor</th><th>Hospital</th><th>Status</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+          <tr>
+            <td>{{ a.slot.start_time.strftime('%H:%M') }} – {{ a.slot.end_time.strftime('%H:%M') }}</td>
+            <td><code>{{ a.reference_code }}</code></td>
+            <td>
+              {{ a.patient.name }}
+              <div class="small text-muted">{{ a.patient.phone }}{% if a.patient.email %} · {{ a.patient.email }}{% endif %}</div>
+            </td>
+            <td>{{ a.doctor.name }}<div class="small text-muted">{{ a.doctor.specialty.name }}</div></td>
+            <td>{{ a.doctor.hospital.name }}</td>
+            <td>
+              {% if a.status == 'Booked' %}<span class="badge bg-success">{{ a.status }}</span>
+              {% elif a.status == 'Cancelled' %}<span class="badge bg-secondary">{{ a.status }}</span>
+              {% else %}<span class="badge bg-info">{{ a.status }}</span>{% endif %}
+            </td>
+            <td class="text-end">
+              {% if a.status == 'Booked' %}
+                <form method="post" action="{{ url_for('admin.appointment_complete', id=a.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-success">Complete</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.appointment_cancel', id=a.id) }}"
+                      class="d-inline" onsubmit="return confirm('Cancel this appointment?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

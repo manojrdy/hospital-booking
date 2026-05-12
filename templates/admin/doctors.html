@@ -1,0 +1,48 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Manage Doctors{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Doctors</h2>
+  <a class="btn btn-primary" href="{{ url_for('admin.doctor_new') }}">+ Add Doctor</a>
+</div>
+
+{% if not doctors %}
+  <div class="alert alert-info">No doctors yet.</div>
+{% else %}
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th><th>Hospital</th><th>Specialty</th>
+          <th>Exp.</th><th>Fee</th><th>Status</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in doctors %}
+          <tr>
+            <td>{{ d.name }}<div class="small text-muted">{{ d.qualification or '' }}</div></td>
+            <td>{{ d.hospital.name }}</td>
+            <td>{{ d.specialty.name }}</td>
+            <td>{{ d.experience_years }} yrs</td>
+            <td>₹{{ '%.2f'|format(d.fee or 0) }}</td>
+            <td>
+              {% if d.is_active %}<span class="badge bg-success">Active</span>
+              {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.doctor_edit', id=d.id) }}">Edit</a>
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.doctor_schedule', id=d.id) }}">Schedule</a>
+              <form method="post" action="{{ url_for('admin.doctor_toggle', id=d.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-warning">
+                  {{ 'Deactivate' if d.is_active else 'Activate' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block admin_content %}
+<h2 class="mb-4">Dashboard</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="h2 mb-0">{{ hospital_count }}</div><div class="text-muted small">Hospitals</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="h2 mb-0">{{ specialty_count }}</div><div class="text-muted small">Specialties</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="h2 mb-0">{{ active_doctor_count }} / {{ doctor_count }}</div><div class="text-muted small">Active / Total Doctors</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="h2 mb-0">{{ upcoming_count }}</div><div class="text-muted small">Upcoming (Booked)</div></div></div></div>
+</div>
+
+<h4>Today ({{ today.strftime('%A, %d %b %Y') }}) — {{ today_count }} appointment(s)</h4>
+{% if not todays_appointments %}
+  <div class="alert alert-info">No appointments today.</div>
+{% else %}
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle">
+      <thead class="table-light">
+        <tr><th>Time</th><th>Reference</th><th>Patient</th><th>Doctor</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for a in todays_appointments %}
+          <tr>
+            <td>{{ a.slot.start_time.strftime('%H:%M') }}</td>
+            <td><code>{{ a.reference_code }}</code></td>
+            <td>{{ a.patient.name }}<div class="small text-muted">{{ a.patient.phone }}</div></td>
+            <td>{{ a.doctor.name }}<div class="small text-muted">{{ a.doctor.specialty.name }}</div></td>
+            <td>
+              {% if a.status == 'Booked' %}<span class="badge bg-success">{{ a.status }}</span>
+              {% elif a.status == 'Cancelled' %}<span class="badge bg-secondary">{{ a.status }}</span>
+              {% else %}<span class="badge bg-info">{{ a.status }}</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

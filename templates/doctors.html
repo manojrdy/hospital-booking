@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Doctors — {{ specialty.name }} at {{ hospital.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('public.home') }}">Home</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('public.hospitals') }}">Hospitals</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('public.specialties', hospital_id=hospital.id) }}">{{ hospital.name }}</a></li>
+  <li class="breadcrumb-item active">{{ specialty.name }}</li>
+</ol></nav>
+
+<h2 class="mb-1">Step 3 — Choose a Doctor</h2>
+<p class="text-muted">{{ specialty.name }} at <strong>{{ hospital.name }}</strong></p>
+
+{% if not doctors %}
+  <div class="alert alert-info">No doctors available in this specialty.</div>
+{% else %}
+  <div class="row g-3">
+    {% for d in doctors %}
+      <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="card-title mb-1">{{ d.name }}</h5>
+                <div class="text-muted small">{{ d.qualification or '' }}</div>
+              </div>
+              <span class="badge bg-secondary">{{ d.experience_years }} yrs</span>
+            </div>
+            {% if d.bio %}
+              <p class="mt-2 mb-2 small">{{ d.bio }}</p>
+            {% endif %}
+            <div class="mt-2 d-flex justify-content-between align-items-center">
+              <span class="fw-bold">Fee: ₹{{ '%.2f'|format(d.fee or 0) }}</span>
+              <a class="btn btn-primary" href="{{ url_for('public.doctor_availability', doctor_id=d.id) }}">
+                See Availability &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

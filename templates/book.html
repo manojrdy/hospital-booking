@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Confirm Booking — {{ doctor.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('public.home') }}">Home</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('public.doctor_availability', doctor_id=doctor.id) }}">{{ doctor.name }}</a></li>
+  <li class="breadcrumb-item active">Book</li>
+</ol></nav>
+
+<h2>Step 6 — Your Details</h2>
+<div class="row">
+  <div class="col-md-6">
+    <div class="card mb-3 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Appointment Summary</h5>
+        <table class="table mb-0">
+          <tr><th>Doctor</th><td>{{ doctor.name }}</td></tr>
+          <tr><th>Specialty</th><td>{{ doctor.specialty.name }}</td></tr>
+          <tr><th>Hospital</th><td>{{ doctor.hospital.name }}</td></tr>
+          <tr><th>Date</th><td>{{ slot.date.strftime('%A, %d %b %Y') }}</td></tr>
+          <tr><th>Time</th><td>{{ slot.start_time.strftime('%H:%M') }} – {{ slot.end_time.strftime('%H:%M') }}</td></tr>
+          <tr><th>Fee</th><td>₹{{ '%.2f'|format(doctor.fee or 0) }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.name.label(class="form-label") }}
+        {{ form.name(class="form-control") }}
+        {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.phone.label(class="form-label") }}
+        {{ form.phone(class="form-control") }}
+        {% for e in form.phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.email.label(class="form-label") }}
+        {{ form.email(class="form-control") }}
+        {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary">Confirm Booking</button>
+      <a href="{{ url_for('public.doctor_availability', doctor_id=doctor.id, date=slot.date.isoformat()) }}"
+         class="btn btn-link">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

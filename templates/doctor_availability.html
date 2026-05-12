@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Availability — {{ doctor.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{{ url_for('public.home') }}">Home</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('public.hospitals') }}">Hospitals</a></li>
+  <li class="breadcrumb-item"><a href="{{ url_for('public.doctors', hospital_id=doctor.hospital_id, specialty_id=doctor.specialty_id) }}">{{ doctor.specialty.name }}</a></li>
+  <li class="breadcrumb-item active">{{ doctor.name }}</li>
+</ol></nav>
+
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h3 class="mb-1">{{ doctor.name }}</h3>
+    <div class="text-muted">{{ doctor.specialty.name }} &middot; {{ doctor.hospital.name }}</div>
+    <div class="text-muted small">{{ doctor.qualification or '' }} &middot; {{ doctor.experience_years }} yrs experience</div>
+    {% if doctor.bio %}<p class="mt-2 mb-1">{{ doctor.bio }}</p>{% endif %}
+    <div class="fw-bold">Consultation Fee: ₹{{ '%.2f'|format(doctor.fee or 0) }}</div>
+  </div>
+</div>
+
+<h4>Step 4 — Pick a date</h4>
+<form method="get" class="d-flex align-items-end gap-2 mb-3">
+  <div>
+    <label class="form-label small mb-1">Date</label>
+    <input type="date" name="date" class="form-control"
+           value="{{ selected.isoformat() }}"
+           min="{{ today.isoformat() }}">
+  </div>
+  <button class="btn btn-primary">Show Slots</button>
+</form>
+
+<div class="mb-4">
+  <div class="d-flex flex-wrap gap-2">
+    {% for d in upcoming_dates %}
+      <a class="btn btn-sm {{ 'btn-primary' if d == selected else 'btn-outline-primary' }}"
+         href="{{ url_for('public.doctor_availability', doctor_id=doctor.id, date=d.isoformat()) }}">
+        {{ d.strftime('%a %d %b') }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<h4>Step 5 — Pick a time slot ({{ selected.strftime('%A, %d %b %Y') }})</h4>
+{% if not slots %}
+  <div class="alert alert-warning">No available slots on this date. Try another date.</div>
+{% else %}
+  <div class="row g-2">
+    {% for s in slots %}
+      <div class="col-6 col-md-3 col-lg-2">
+        <a class="btn btn-outline-success w-100"
+           href="{{ url_for('public.book', slot_id=s.id) }}">
+          {{ s.start_time.strftime('%H:%M') }} – {{ s.end_time.strftime('%H:%M') }}
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

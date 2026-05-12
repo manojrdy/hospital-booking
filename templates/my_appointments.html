@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}My Appointments{% endblock %}
+{% block content %}
+<h2 class="mb-3">Find My Appointment</h2>
+<p class="text-muted">Enter the reference code from your confirmation along with the phone number you booked with.</p>
+
+<form method="post" class="row g-2 align-items-end mb-4" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="col-md-4">
+    {{ form.reference.label(class="form-label") }}
+    {{ form.reference(class="form-control", placeholder="APT-2026-XXXXXX") }}
+  </div>
+  <div class="col-md-4">
+    {{ form.phone.label(class="form-label") }}
+    {{ form.phone(class="form-control") }}
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-primary w-100">Look Up</button>
+  </div>
+</form>
+
+{% if appointments %}
+  <h4>Results</h4>
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Reference</th><th>Doctor</th><th>Hospital</th>
+          <th>Date</th><th>Time</th><th>Status</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+          <tr>
+            <td><code>{{ a.reference_code }}</code></td>
+            <td>{{ a.doctor.name }}<div class="small text-muted">{{ a.doctor.specialty.name }}</div></td>
+            <td>{{ a.doctor.hospital.name }}</td>
+            <td>{{ a.slot.date.strftime('%d %b %Y') }}</td>
+            <td>{{ a.slot.start_time.strftime('%H:%M') }}</td>
+            <td>
+              {% if a.status == 'Booked' %}<span class="badge bg-success">{{ a.status }}</span>
+              {% elif a.status == 'Cancelled' %}<span class="badge bg-secondary">{{ a.status }}</span>
+              {% else %}<span class="badge bg-info">{{ a.status }}</span>{% endif %}
+            </td>
+            <td>
+              {% if a.status == 'Booked' %}
+                <form method="post"
+                      action="{{ url_for('public.cancel_my_appointment', appointment_id=a.id) }}"
+                      onsubmit="return confirm('Cancel this appointment?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="phone" value="{{ a.patient.phone }}">
+                  <button class="btn btn-outline-danger btn-sm">Cancel</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

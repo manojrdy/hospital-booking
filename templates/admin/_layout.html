@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <aside class="col-md-3 mb-3">
+    <div class="list-group">
+      <a class="list-group-item list-group-item-action {{ 'active' if request.endpoint == 'admin.dashboard' }}"
+         href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+      <a class="list-group-item list-group-item-action {{ 'active' if request.endpoint and request.endpoint.startswith('admin.hospital') }}"
+         href="{{ url_for('admin.hospitals') }}">Hospitals</a>
+      <a class="list-group-item list-group-item-action {{ 'active' if request.endpoint and request.endpoint.startswith('admin.specialt') }}"
+         href="{{ url_for('admin.specialties') }}">Specialties</a>
+      <a class="list-group-item list-group-item-action {{ 'active' if request.endpoint and request.endpoint.startswith('admin.doctor') }}"
+         href="{{ url_for('admin.doctors') }}">Doctors</a>
+      <a class="list-group-item list-group-item-action {{ 'active' if request.endpoint == 'admin.appointments' }}"
+         href="{{ url_for('admin.appointments') }}">Appointments</a>
+    </div>
+  </aside>
+  <section class="col-md-9">
+    {% block admin_content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

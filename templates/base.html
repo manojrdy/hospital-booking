@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HealthBook{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{{ url_for('public.home') }}">HealthBook</a>
+    <div class="d-flex align-items-center">
+      <a class="nav-link text-white me-3" href="{{ url_for('public.hospitals') }}">Book Appointment</a>
+      <a class="nav-link text-white me-3" href="{{ url_for('public.my_appointments') }}">My Appointments</a>
+      {% if session.admin_user_id %}
+        <a class="nav-link text-white me-3" href="{{ url_for('admin.dashboard') }}">Admin</a>
+        <a class="nav-link text-white" href="{{ url_for('admin.logout') }}">Logout</a>
+      {% else %}
+        <a class="nav-link text-white" href="{{ url_for('admin.login') }}">Admin Login</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+<main class="container pb-5">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat if cat in ['success','danger','warning','info'] else 'secondary' }} alert-dismissible fade show">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="text-center text-muted small py-4 border-top mt-4">
+  HealthBook MVP &middot; Demo only
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
